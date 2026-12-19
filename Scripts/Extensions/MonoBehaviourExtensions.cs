@@ -220,6 +220,37 @@ namespace Barliesque.Utils
 				callback(Mathf.Clamp01(timer / duration), value1, value2, value3, value4, value5, value6);
 				yield return Timing.WaitForOneFrame;
 			} while (timer < duration);
+		}		
+
+		
+		
+		public delegate void Callback<in T, in U, in V, in W, in X, in Y, in Z>(float t, T value1, U value2, V value3, W value4, X value5, Y value6, Z value7);
+
+		static public CoroutineHandle Play<T,U,V,W,X,Y,Z>(this MonoBehaviour owner, float duration, Callback<T,U,V,W,X,Y,Z> callback, T value1, U value2, V value3, W value4, X value5, Y value6, Z value7) => Play(owner, duration, true, callback, value1, value2, value3, value4, value5, value6, value7);
+		static public CoroutineHandle Play<T,U,V,W,X,Y,Z>(this MonoBehaviour owner, float duration, bool cancelOnDisable, Callback<T,U,V,W,X,Y,Z> callback, T value1, U value2, V value3, W value4, X value5, Y value6, Z value7)
+		{
+			if (!cancelOnDisable) return Timing.RunCoroutine(_PlayFunction(duration, callback, value1, value2, value3, value4, value5, value6, value7, true));
+			if (!owner.isActiveAndEnabled) return new CoroutineHandle();
+			return Timing.RunCoroutine(_PlayFunction(duration, callback, value1, value2, value3, value4, value5, value6, value7, true).CancelWith(owner));
+		}
+		
+		static public CoroutineHandle PlayUnscaled<T,U,V,W,X,Y,Z>(this MonoBehaviour owner, float duration, Callback<T,U,V,W,X,Y,Z> callback, T value1, U value2, V value3, W value4, X value5, Y value6, Z value7) => PlayUnscaled(owner, duration, true, callback, value1, value2, value3, value4, value5, value6, value7);
+		static public CoroutineHandle PlayUnscaled<T,U,V,W,X,Y,Z>(this MonoBehaviour owner, float duration, bool cancelOnDisable, Callback<T,U,V,W,X,Y,Z> callback, T value1, U value2, V value3, W value4, X value5, Y value6, Z value7)
+		{
+			if (!cancelOnDisable) return Timing.RunCoroutine(_PlayFunction(duration, callback, value1, value2, value3, value4, value5, value6, value7, false));
+			if (!owner.isActiveAndEnabled) return new CoroutineHandle();
+			return Timing.RunCoroutine(_PlayFunction(duration, callback, value1, value2, value3, value4, value5, value6, value7, false).CancelWith(owner));
+		}
+
+		static private IEnumerator<float> _PlayFunction<T,U,V,W,X,Y,Z>(float duration, Callback<T,U,V,W,X,Y,Z> callback, T value1, U value2, V value3, W value4, X value5, Y value6, Z value7, bool scaledTime)
+		{
+			var timer = 0f;
+			do
+			{
+				timer += scaledTime ? Time.deltaTime : Time.unscaledDeltaTime;
+				callback(Mathf.Clamp01(timer / duration), value1, value2, value3, value4, value5, value6, value7);
+				yield return Timing.WaitForOneFrame;
+			} while (timer < duration);
 		}
 		
 
